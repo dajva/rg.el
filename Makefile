@@ -8,7 +8,7 @@ DOCKER_WRAPPER=docker run --workdir /app --mount type=bind,source="$(PWD)",targe
 
 .PHONY: run_make
 run_make:
-	$(DOCKER_WRAPPER) $(MAKE) EMACS_VERSION=$(EMACS_VERSION) $(MAKECMDGOALS)
+	$(DOCKER_WRAPPER) $(MAKE) EMACS_VERSION=$(EMACS_VERSION) TEST='$(TEST)' $(MAKECMDGOALS)
 
 else  # actual Makefile
 
@@ -94,7 +94,7 @@ integration-test:
 	cask emacs --batch -l ert $(LOAD_TEST_FILES) --eval="(ert-run-tests-batch-and-exit \"rg-integration\")"
 
 ert-test:
-	cask emacs --batch -l ert $(LOAD_TEST_FILES) -f ert-run-tests-batch-and-exit
+	cask emacs --batch -l ert $(LOAD_TEST_FILES) --eval="(ert-run-tests-batch-and-exit \"$(TEST)\")"
 
 deps:
 	cask install
