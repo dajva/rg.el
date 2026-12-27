@@ -176,7 +176,10 @@ Formatting is based on alignment and display settings."
 
 (cl-defmethod rg-json-transform-unhandled ((_output-type grouped-output) _object))
 
-(defun rg-json-filter ()
+(defun rg-json-filter (end)
+  "Transform the JSON objects between point and END into search results."
+  ;; END must be a marker, since replacing JSON lines with results shifts text.
+  (cl-check-type end marker)
   ;; Process marks default to insertion-type nil.  When a chunk ends on a
   ;; complete JSON line, delete-line leaves point and the process mark at the
   ;; same position; insert would then put the replacement from the json parsing
@@ -188,10 +191,14 @@ Formatting is based on alignment and display settings."
     (set-marker-insertion-type (process-mark proc) t))
   (let (object
         (output-type (if rg-group-result (make-grouped-output) (make-ungrouped-output))))
-    (while (setf object
-                 (condition-case nil
-                     (json-parse-buffer :object-type 'plist)
-                   (error nil)))
+    ;; Stop at END even if the line there is a complete JSON. There may be a
+    ;; missing newline that arrives at next chunk which will then be kept and we
+    ;; get extra empty lines in the output.
+    (while (and (< (point) end)
+                (setf object
+                      (condition-case nil
+                          (json-parse-buffer :object-type 'plist)
+                        (error nil))))
       (delete-region
        (line-beginning-position)
        (min (1+ (line-end-position)) (point-max)))

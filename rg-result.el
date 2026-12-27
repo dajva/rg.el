@@ -448,10 +448,11 @@ Set up `compilation-exit-message-function'."
        (propertize col-separator-match 'invisible t) t t nil 2)
       (replace-match (propertize column-match 'invisible t) t t nil 3))))))
 
-(defun rg-filter-raw-output (beg end)
-  "Filter raw ripgrep output between BEG and END in buffer."
+(defun rg-filter-raw-output (end)
+  "Filter raw ripgrep until END in buffer."
   ;; Add File: in front of filename
-  (let (temp-positions)
+  (let (temp-positions
+        (beg (point)))
     (when rg-group-result
       (while (re-search-forward "^\033\\[[0]*m\033\\[35m\\(.*?\\)\033\\[[0]*m$" end 1)
         (replace-match (concat (propertize "File:"
@@ -478,9 +479,8 @@ Set up `compilation-exit-message-function'."
     (while (re-search-forward "\033\\[[0-9;]*[0mK]" end 1)
       (replace-match "" t t))
 
-    (setq rg-match-positions (nconc rg-match-positions (nreverse temp-positions))))
-
-  (rg-format-line-and-column-numbers beg end))
+    (setq rg-match-positions (nconc rg-match-positions (nreverse temp-positions)))
+    (rg-format-line-and-column-numbers beg end)))
 
 (defun rg-filter ()
   "Handle match highlighting escape sequences inserted by the rg process.
@@ -500,8 +500,8 @@ This function is called from `compilation-filter-hook'."
       (when (< (point) end)
         (setq end (copy-marker end))
         (if rg-use-json-output
-            (rg-json-filter)
-          (rg-filter-raw-output beg end)))
+            (rg-json-filter end)
+          (rg-filter-raw-output end)))
       (goto-char beg))
     (run-hooks 'rg-filter-hook)))
 
