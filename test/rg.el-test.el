@@ -1251,6 +1251,21 @@ and ungrouped otherwise."
       (should (equal default-directory search-dir2))
       (rg-wait-for-search-result))))
 
+(ert-deftest rg-unit-test/filter-newline-once-per-search ()
+  "Test that `rg-filter' inserts the leading newline only once."
+  (let ((rg-use-json-output nil))
+    (with-temp-buffer
+      (insert "header" (propertize "\n" 'compilation-header-end t))
+      (rg-mode)
+      (dolist (chunk '("first\n" "second\n" "third\n"))
+        (let ((compilation-filter-start (point-max))
+              (inhibit-read-only t))
+          (goto-char (point-max))
+          (insert chunk)
+          (rg-filter)))
+      (should (equal (substring-no-properties (buffer-string))
+                     "header\n\nfirst\nsecond\nthird\n")))))
+
 (provide 'rg.el-test)
 
 ;;; rg.el-test.el ends here

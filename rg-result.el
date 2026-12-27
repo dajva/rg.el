@@ -491,8 +491,10 @@ This function is called from `compilation-filter-hook'."
       (goto-char compilation-filter-start)
       (forward-line 0)
       (setq beg (point))
-      (when (zerop rg-hit-count)
-        (newline))
+      ;; Insert a blank line between the header and the output.
+      (when (and (> beg (point-min))
+                 (get-text-property (1- beg) 'compilation-header-end))
+        (insert "\n"))
       ;; Only operate on whole lines so we don't get caught with part of an
       ;; escape sequence in one chunk and the rest in another.
       (when (< (point) end)
