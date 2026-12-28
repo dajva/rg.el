@@ -78,6 +78,11 @@ Formatting is based on alignment and display settings."
                   ":"))
       (format "%d:" line-number))))
 
+(defun rg-json-byte-to-char-offset (text byte-offset)
+  "Convert a BYTE-OFFSET to char offset."
+  (let ((encoded (encode-coding-string text 'utf-8)))
+    (length (decode-coding-string (substring encoded 0 byte-offset) 'utf-8))))
+
 (cl-defmethod rg-json-transform-begin ((_output-type ungrouped-output) _object))
 
 (cl-defmethod rg-json-transform-match ((_output-type ungrouped-output) object)
@@ -93,7 +98,8 @@ Formatting is based on alignment and display settings."
      (lambda (match)
        (cl-incf rg-hit-count)
        (add-text-properties
-        (rg-json-plist-path match :start) (rg-json-plist-path match :end)
+        (rg-json-byte-to-char-offset text (rg-json-plist-path match :start))
+        (rg-json-byte-to-char-offset text (rg-json-plist-path match :end))
         (list 'face nil 'font-lock-face 'rg-match-face) text))
      matches)
     (insert
@@ -152,7 +158,8 @@ Formatting is based on alignment and display settings."
      (lambda (match)
        (cl-incf rg-hit-count)
        (add-text-properties
-        (rg-json-plist-path match :start) (rg-json-plist-path match :end)
+        (rg-json-byte-to-char-offset text (rg-json-plist-path match :start))
+        (rg-json-byte-to-char-offset text (rg-json-plist-path match :end))
         (list 'face nil 'font-lock-face 'rg-match-face) text))
      matches)
     (insert
